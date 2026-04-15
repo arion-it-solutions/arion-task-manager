@@ -1,0 +1,87 @@
+{% extends 'base/layout.html' %}
+{% block content %}
+<div class="page-header-row mb-4"><div><h2 class="mb-1">{{ title }}</h2><p class="text-muted mb-0">Type customer or company characters to get suggestions and auto-fill details.</p></div></div>
+<div class="card"><div class="card-body p-4">{% if form.errors %}<div class="alert alert-danger py-2"><strong>Please check these fields:</strong> {% for field, errors in form.errors.items() %}<span class='me-2'>{{ getattr(form, field).label.text if getattr(form, field, None) else field }}</span>{% endfor %}</div>{% endif %}<form method="post">{{ form.hidden_tag() }}
+<div class="row g-3 align-items-start">
+  <div class="col-12 col-xl-6">
+    <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+      <h5 class="mb-3">Customer Details</h5>
+      <div class="row g-3">
+        <div class="col-md-4">{{ form.customer_type.label(class='form-label') }}{{ form.customer_type(class='form-select', id='customerTypeSelect', onchange='toggleCustomerType()') }}</div>
+        <div class="col-md-4">{{ form.customer_lookup.label(class='form-label') }}{{ form.customer_lookup(class='form-control', id='customerLookup', list='customerOptions', autocomplete='off', oninput="loadSuggestions('customer')", onchange="fillFromSelected('customer')") }}<datalist id="customerOptions"></datalist></div>
+        <div class="col-md-4 company-only">{{ form.company_name.label(class='form-label') }}{{ form.company_name(class='form-control', id='companyNameInput', list='companyOptions', autocomplete='off', oninput="loadSuggestions('company')", onchange="fillFromSelected('company')") }}<datalist id="companyOptions"></datalist></div>
+        <div class="col-md-4">{{ form.phone.label(class='form-label') }}{{ form.phone(class='form-control', id='phoneInput') }}</div>
+        <div class="col-md-4">{{ form.email.label(class='form-label') }}{{ form.email(class='form-control', id='emailInput') }}</div>
+        <div class="col-md-4">{{ form.priority.label(class='form-label') }}{{ form.priority(class='form-select') }}</div>
+        <div class="col-md-4">{{ form.estimated_cost.label(class='form-label') }}{{ form.estimated_cost(class='form-control') }}</div>
+        <div class="col-md-4">{{ form.delivered_date.label(class='form-label') }}{{ form.delivered_date(class='form-control') }}</div>
+        <div class="col-12">{{ form.address.label(class='form-label') }}{{ form.address(class='form-control', rows='2', id='addressInput') }}</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-6">
+    <div class="card h-100 border-0 shadow-sm"><div class="card-body">
+      <h5 class="mb-3">Device Details</h5>
+      <div class="row g-3">
+        <div class="col-md-4">{{ form.device_type.label(class='form-label') }}{{ form.device_type(class='form-control') }}</div>
+        <div class="col-md-4">{{ form.brand.label(class='form-label') }}{{ form.brand(class='form-control') }}</div>
+        <div class="col-md-4">{{ form.model.label(class='form-label') }}{{ form.model(class='form-control') }}</div>
+        <div class="col-md-4">{{ form.serial_number.label(class='form-label') }}{{ form.serial_number(class='form-control') }}</div>
+        <div class="col-md-4">{{ form.service_status.label(class='form-label') }}{{ form.service_status(class='form-select') }}</div>
+        <div class="col-md-4">{{ form.assigned_user_id.label(class='form-label') }}{{ form.assigned_user_id(class='form-select') }}</div>
+        <div class="col-md-4">{{ form.antivirus_required.label(class='form-label') }}{{ form.antivirus_required(class='form-select') }}</div>
+        <div class="col-md-4">{{ form.device_password.label(class='form-label') }}{{ form.device_password(class='form-control') }}</div>
+        <div class="col-md-6">{{ form.accessories_received.label(class='form-label') }}{{ form.accessories_received(class='form-control', rows='2') }}</div>
+        <div class="col-md-6">{{ form.physical_condition.label(class='form-label') }}{{ form.physical_condition(class='form-control', rows='2') }}</div>
+        <div class="col-12">{{ form.spare_parts_used.label(class='form-label') }}{{ form.spare_parts_used(class='form-control', rows='2') }}</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-12">
+    {{ form.problem_reported.label(class='form-label') }}{{ form.problem_reported(class='form-control', rows='4') }}
+  </div>
+</div>
+<div class="mt-4">{{ form.submit(class='btn btn-primary') }}</div>
+</form></div></div>
+<script>
+let customerCache = [];
+let companyCache = [];
+function toggleCustomerType(){
+  const company = document.getElementById('customerTypeSelect').value === 'Company';
+  document.querySelectorAll('.company-only').forEach(el => el.style.display = company ? 'block' : 'block');
+}
+async function loadSuggestions(type){
+  const field = type === 'company' ? document.getElementById('companyNameInput') : document.getElementById('customerLookup');
+  const q = (field.value || '').trim();
+  if(q.length < 1){
+    if(type === 'company') document.getElementById('companyOptions').innerHTML = '';
+    else document.getElementById('customerOptions').innerHTML = '';
+    return;
+  }
+  const customerType = document.getElementById('customerTypeSelect').value || '';
+  const res = await fetch(`{{ url_for('customers.customer_lookup') }}?q=${encodeURIComponent(q)}&customer_type=${encodeURIComponent(customerType)}`);
+  const items = await res.json();
+  if(type === 'company'){
+    companyCache = items.filter(item => (item.company_name || '').toLowerCase().includes(q.toLowerCase()));
+    document.getElementById('companyOptions').innerHTML = companyCache.map(item => `<option value="${item.company_name || ''}"></option>`).join('');
+  } else {
+    customerCache = items.filter(item => (item.name || '').toLowerCase().includes(q.toLowerCase()));
+    document.getElementById('customerOptions').innerHTML = customerCache.map(item => `<option value="${item.name || ''}"></option>`).join('');
+  }
+}
+function fillFromSelected(type){
+  const customerVal = (document.getElementById('customerLookup').value || '').trim();
+  const companyVal = (document.getElementById('companyNameInput').value || '').trim();
+  let selected = null;
+  if(type === 'company') selected = companyCache.find(item => (item.company_name || '') === companyVal) || customerCache.find(item => (item.company_name || '') === companyVal);
+  else selected = customerCache.find(item => (item.name || '') === customerVal) || companyCache.find(item => (item.name || '') === customerVal);
+  if(!selected) return;
+  document.getElementById('customerLookup').value = selected.name || '';
+  document.getElementById('companyNameInput').value = selected.company_name || '';
+  document.getElementById('phoneInput').value = selected.phone || '';
+  document.getElementById('emailInput').value = selected.email || '';
+  document.getElementById('addressInput').value = selected.address || '';
+}
+window.addEventListener('DOMContentLoaded', () => { toggleCustomerType(); });
+</script>
+{% endblock %}

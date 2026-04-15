@@ -1,0 +1,12 @@
+{% extends 'base/layout.html' %}
+{% block content %}
+<div class="page-header-row mb-3"><div><h2 class="mb-1">{{ ticket.ticket_number }}</h2><p class="text-muted mb-0">Raised on {{ ticket.complaint_date.strftime('%d %b, %y') }} at {{ ticket.complaint_date.strftime('%I.%M %p').lower() }}</p></div></div>
+<div class="row g-3"><div class="col-lg-7"><div class="card"><div class="card-body">
+<p><strong>Customer:</strong> {{ ticket.customer.name if ticket.customer else '-' }}</p>
+<p><strong>Phone:</strong> {{ ticket.phone or (ticket.customer.phone if ticket.customer else '-') }}</p>
+<p><strong>Complaint:</strong> {{ ticket.complaint_type }}</p>
+<p><strong>Description:</strong> {{ ticket.complaint_description }}</p>
+<p><strong>Status:</strong> <span class="badge text-bg-{{ status_color(ticket.status) }}">{{ ticket.status }}</span></p>
+</div></div></div>
+<div class="col-lg-5"><div class="card"><div class="card-body"><h5>Activity Log</h5>{% for h in history %}<div class="timeline-item"><span class="badge text-bg-{{ status_color(h.status) }}">{{ h.status }}</span><div>{{ h.note }}</div><small class="text-muted">{{ h.user.name if h.user else 'System' }} • {{ h.created_at.strftime('%d-%m-%Y %H:%M') }}</small></div>{% else %}<p>No activity found.</p>{% endfor %}</div></div></div></div>
+{% endblock %}

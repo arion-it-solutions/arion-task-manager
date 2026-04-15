@@ -1,0 +1,22 @@
+{% extends 'base/layout.html' %}
+{% block content %}
+<div class="page-header-row mb-4"><div><h2 class="mb-1">{{ title }}</h2><p class="text-muted mb-0">Create or update internal users.</p></div></div>
+<div class="card"><div class="card-body p-4"><form method="post">{{ form.hidden_tag() }}
+<div class="row g-3">
+  <div class="col-md-6">{{ form.name.label(class='form-label') }}{{ form.name(class='form-control') }}</div>
+  <div class="col-md-6">{{ form.email.label(class='form-label') }}{{ form.email(class='form-control') }}</div>
+  <div class="col-md-4">{{ form.phone.label(class='form-label') }}{{ form.phone(class='form-control') }}</div>
+  <div class="col-md-4">{{ form.role.label(class='form-label') }}{{ form.role(class='form-select') }}</div>
+  <div class="col-md-4">{{ form.skills.label(class='form-label') }}{{ form.skills(class='form-control') }}</div>
+  <div class="col-md-6">
+    {{ form.password.label(class='form-label') }}
+    <div class="password-wrap">{{ form.password(class='form-control', id='userPassword') }}<button type="button" class="password-toggle" onclick="togglePassword('userPassword','userEye1')"><i id="userEye1" class="bi bi-eye"></i></button></div>
+  </div>
+  <div class="col-md-6">
+    {{ form.confirm_password.label(class='form-label') }}
+    <div class="password-wrap">{{ form.confirm_password(class='form-control', id='userPassword2') }}<button type="button" class="password-toggle" onclick="togglePassword('userPassword2','userEye2')"><i id="userEye2" class="bi bi-eye"></i></button></div>
+  </div>
+</div>
+<div class="mt-4">{{ form.submit(class='btn btn-primary') }}</div>
+</form></div></div>
+{% endblock %}

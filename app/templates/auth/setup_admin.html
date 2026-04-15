@@ -1,0 +1,37 @@
+{% extends 'base/layout.html' %}
+{% block auth_content %}
+<header class="public-topbar">
+  <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between py-2">
+    <div class="brand-lockup brand-dark text-decoration-none">
+      <img src="{{ url_for('static', filename='img/arion-logo.jpeg') }}" alt="ARION logo" class="brand-logo-img">
+      <div>
+        <div class="brand-title text-dark">ARION IT SOLUTIONS</div>
+        <small class="text-muted">First launch admin setup</small>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="login-minimal-shell">
+  <div class="login-card-minimal">
+    <div class="text-center mb-4">
+      <img src="{{ url_for('static', filename='img/arion-logo.jpeg') }}" alt="ARION logo" class="logo-mini mx-auto mb-3">
+      <h3 class="mb-1">Create Admin</h3>
+      <p class="text-muted mb-0">This page appears only on first launch.</p>
+    </div>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">{{ form.name.label(class='form-label') }}{{ form.name(class='form-control form-control-lg', placeholder='Admin name') }}</div>
+      <div class="mb-3">{{ form.email.label(class='form-label') }}{{ form.email(class='form-control form-control-lg', placeholder='admin@yourdomain.com') }}</div>
+      <div class="mb-3">
+        {{ form.password.label(class='form-label') }}
+        <div class="password-wrap">{{ form.password(class='form-control form-control-lg', id='setupPassword') }}<button type="button" class="password-toggle" onclick="togglePassword('setupPassword','setupEye1')"><i id="setupEye1" class="bi bi-eye"></i></button></div>
+      </div>
+      <div class="mb-3">
+        {{ form.confirm_password.label(class='form-label') }}
+        <div class="password-wrap">{{ form.confirm_password(class='form-control form-control-lg', id='setupPassword2') }}<button type="button" class="password-toggle" onclick="togglePassword('setupPassword2','setupEye2')"><i id="setupEye2" class="bi bi-eye"></i></button></div>
+      </div>
+      <button class="btn btn-primary w-100 py-2">Create Admin</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

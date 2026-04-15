@@ -1,0 +1,81 @@
+{% extends 'base/layout.html' %}
+
+{% block content %}
+<div class="public-form-shell">
+  <div class="card public-form-card">
+    <div class="card-body p-4">
+
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <img
+          src="{{ url_for('static', filename='img/arion-logo.jpeg') }}"
+          alt="ARION logo"
+          style="width:110px;height:110px;object-fit:contain;flex:0 0 auto;"
+        >
+        <div>
+          <div style="font-size:1.85rem;line-height:1.1;font-weight:700;color:#0b3d91;">
+            ARION IT SOLUTIONS
+          </div>
+          <div style="font-size:0.98rem;color:#5f6b7a;margin-top:6px;">
+            Laptop | Desktop | CCTV | Networking | Printer | IT Support
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid #d8e0ea;margin:0 0 18px;">
+
+      {% if success %}
+        <div class="alert alert-success py-2">Complaint submitted successfully.</div>
+      {% endif %}
+
+      {% if error_message %}
+        <div class="alert alert-danger py-2">{{ error_message }}</div>
+      {% endif %}
+
+      <form method="post">
+        {{ form.hidden_tag() }}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.customer_name.label(class='form-label') }}
+            {{ form.customer_name(class='form-control') }}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.company_name.label(class='form-label') }}
+            {{ form.company_name(class='form-control') }}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.phone.label(class='form-label') }}
+            {{ form.phone(class='form-control') }}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.email.label(class='form-label') }}
+            {{ form.email(class='form-control') }}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.priority.label(class='form-label') }}
+            {{ form.priority(class='form-select') }}
+          </div>
+
+          <div class="col-md-6">
+            {{ form.issue_started.label(class='form-label') }}
+            {{ form.issue_started(class='form-control', type='date') }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Issue</label>
+            {{ form.description(class='form-control', rows='4') }}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          {{ form.submit(class='btn btn-primary w-100') }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

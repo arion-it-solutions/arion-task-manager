@@ -1,0 +1,36 @@
+{% extends 'base/layout.html' %}
+{% block auth_content %}
+<header class="public-topbar">
+  <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between py-2">
+    <div class="brand-lockup brand-dark text-decoration-none">
+      <img src="{{ url_for('static', filename='img/arion-logo.jpeg') }}" alt="ARION logo" class="brand-logo-img">
+      <div>
+        <div class="brand-title text-dark">ARION IT SOLUTIONS</div>
+        <small class="text-muted">Internal service software</small>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="login-minimal-shell">
+  <div class="login-card-minimal">
+    <div class="text-center mb-4">
+      <img src="{{ url_for('static', filename='img/arion-logo.jpeg') }}" alt="ARION logo" class="logo-mini mx-auto mb-3">
+      <h3 class="mb-1">Login</h3>
+      <p class="text-muted mb-0">Secure admin and staff login</p>
+    </div>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">{{ form.email.label(class='form-label') }}{{ form.email(class='form-control form-control-lg', placeholder='name@example.com') }}</div>
+      <div class="mb-3">
+        {{ form.password.label(class='form-label') }}
+        <div class="password-wrap">
+          {{ form.password(class='form-control form-control-lg', id='loginPassword') }}
+          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword','loginEye')"><i id="loginEye" class="bi bi-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100 py-2">Login</button>
+    </form>
+    
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base/layout.html' %}
+{% block content %}
+<div class="page-header-row mb-3"><div><h2 class="mb-1">Dashboard</h2><small class="text-muted">LAN Access: {{ lan_url }}</small></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-3 col-md-6"><div class="card stat-card stat-ticket"><div class="card-body"><div class="stat-label">Total Tickets</div><div class="stat-number">{{ data.total_tickets }}</div></div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card stat-card stat-jc"><div class="card-body"><div class="stat-label">Total JC</div><div class="stat-number">{{ data.total_jc }}</div></div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card stat-card stat-pending"><div class="card-body"><div class="stat-label">Pending JC</div><div class="stat-number">{{ data.pending_jc }}</div></div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card stat-card stat-completed"><div class="card-body"><div class="stat-label">Completed</div><div class="stat-number">{{ data.completed_jc }}</div></div></div></div>
+</div>
+<form method="get" class="card card-body mb-3 filter-card">
+  <div class="row g-2 compact-filters align-items-center">
+    <div class="col-md-3"><select name="status" class="form-select form-select-sm" onchange="autoFilterSubmit(this)"><option value="">All Status</option>{% for s in status_options %}<option value="{{ s }}" {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><input name="search" value="{{ request.args.get('search','') }}" class="form-control form-control-sm search-mini" placeholder="Search name, JC no, phone" oninput="clearTimeout(window.dbs); window.dbs=setTimeout(()=>this.form.submit(),450);"></div>
+    <div class="col-md-2"><input type="date" name="start_date" value="{{ request.args.get('start_date','') }}" class="form-control form-control-sm" onchange="autoFilterSubmit(this)"></div>
+    <div class="col-md-2"><input type="date" name="end_date" value="{{ request.args.get('end_date','') }}" class="form-control form-control-sm" onchange="autoFilterSubmit(this)"></div>
+  </div>
+</form>
+<div class="card mb-4"><div class="card-header dashboard-jobcards-head d-flex align-items-center gap-1"><span>Job Cards</span><span class="summary-badge">{{ total_jobs }}</span></div><div class="table-responsive"><table class="table align-middle compact-table mb-0"><thead><tr><th class="col-no">No</th><th class="col-jc">JC No</th><th class="col-created">Created On</th><th class="col-customer">Customer</th><th class="col-email">Email</th><th class="col-phone">Phone</th><th class="col-desc">Description</th><th class="col-priority">Priority</th><th class="col-status">Status</th></tr></thead><tbody>{% for j in jobs %}<tr><td class="col-no-cell">{{ loop.index }}</td><td class="col-code-cell"><strong>{{ j.job_card_number }}</strong></td><td>{{ fmt_date_ist(j.created_at) }}<br><small>{{ fmt_time_ist(j.created_at) }}</small></td><td>{{ j.customer.name if j.customer else '-' }}</td><td>{{ j.customer.email if j.customer and j.customer.email else '-' }}</td><td>{{ j.phone or (j.customer.phone if j.customer else '-') }}</td><td class="fixed-desc-col">{{ (j.problem_reported or '-')[:24] }}{% if (j.problem_reported or '')|length > 24 %}...{% endif %} <button type="button" class="desc-popup-trigger ms-1" onclick='showFullText("{{ j.job_card_number }} description", {{ (j.problem_reported or '-')|tojson }})'><i class="bi bi-eye"></i></button></td><td><span class="badge text-bg-{{ status_color(j.priority) }}">{{ j.priority }}</span></td><td><span class="badge text-bg-{{ status_color(j.service_status) }}">{{ j.service_status }}</span></td></tr>{% else %}<tr><td colspan="9" class="text-center py-4">No job cards found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
